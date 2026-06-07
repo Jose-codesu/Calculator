@@ -11,6 +11,8 @@ const operatorButtons = document.querySelectorAll("[data-operator]");
 const equalsBtn = document.querySelector("#equalsBtn");
 const clearBtn = document.querySelector("#clearBtn");
 const decimalBtn = document.querySelector("#decimalBtn");
+const backspaceBtn = document.querySelector("#backspaceBtn");
+
 
 function add(a, b) {
   return a + b;
@@ -167,6 +169,25 @@ function handleDivisionByZero() {
   shouldResetDisplay = true;
 }
 
+function handleBackspaceClick() {
+  if (shouldResetDisplay) {
+    return;
+  }
+
+  if (display.textContent.length === 1) {
+    updateDisplay("0");
+  } else {
+    updateDisplay(display.textContent.slice(0, -1));
+  }
+
+  if (operator === "") {
+    firstNumber = display.textContent;
+  } else {
+    secondNumber = display.textContent;
+  }
+}
+
+
 digitButtons.forEach(function (button) {
   button.addEventListener("click", function () {
     handleDigitClick(button.dataset.digit);
@@ -182,3 +203,4 @@ operatorButtons.forEach(function (button) {
 equalsBtn.addEventListener("click", handleEqualsClick);
 clearBtn.addEventListener("click", clearCalculator);
 decimalBtn.addEventListener("click", handleDecimalClick);
+backspaceBtn.addEventListener("click", handleBackspaceClick);

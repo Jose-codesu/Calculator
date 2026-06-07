@@ -75,3 +75,8 @@ body {
 .zero {
   flex: 3.2;
 }
+
+.backspace {
+  background: #6b7280;
+  color: white;
+}
