@@ -10,6 +10,7 @@ const digitButtons = document.querySelectorAll("[data-digit]");
 const operatorButtons = document.querySelectorAll("[data-operator]");
 const equalsBtn = document.querySelector("#equalsBtn");
 const clearBtn = document.querySelector("#clearBtn");
+const decimalBtn = document.querySelector("#decimalBtn");
 
 function add(a, b) {
   return a + b;
@@ -75,6 +76,33 @@ function handleDigitClick(digit) {
   }
 }
 
+function handleDecimalClick() {
+  if (shouldResetDisplay) {
+    updateDisplay("0.");
+    shouldResetDisplay = false;
+
+    if (operator === "") {
+      firstNumber = display.textContent;
+    } else {
+      secondNumber = display.textContent;
+    }
+
+    return;
+  }
+
+  if (display.textContent.includes(".")) {
+    return;
+  }
+
+  updateDisplay(display.textContent + ".");
+
+  if (operator === "") {
+    firstNumber = display.textContent;
+  } else {
+    secondNumber = display.textContent;
+  }
+}
+
 function handleOperatorClick(nextOperator) {
   if (firstNumber === "") {
     firstNumber = display.textContent;
@@ -121,6 +149,8 @@ function handleEqualsClick() {
   shouldResetDisplay = true;
 }
 
+
+
 function clearCalculator() {
   firstNumber = "";
   operator = "";
@@ -151,3 +181,4 @@ operatorButtons.forEach(function (button) {
 
 equalsBtn.addEventListener("click", handleEqualsClick);
 clearBtn.addEventListener("click", clearCalculator);
+decimalBtn.addEventListener("click", handleDecimalClick);
