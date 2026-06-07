@@ -187,6 +187,39 @@ function handleBackspaceClick() {
   }
 }
 
+function handleKeyboardInput(event) {
+  const key = event.key;
+
+  if ("0123456789".includes(key)) {
+    handleDigitClick(key);
+    return;
+  }
+
+  if (key === ".") {
+    handleDecimalClick();
+    return;
+  }
+
+  if (key === "+" || key === "-" || key === "*" || key === "/") {
+    handleOperatorClick(key);
+    return;
+  }
+
+  if (key === "=" || key === "Enter") {
+    handleEqualsClick();
+    return;
+  }
+
+  if (key === "Backspace") {
+    event.preventDefault();
+    handleBackspaceClick();
+    return;
+  }
+
+  if (key === "Escape") {
+    clearCalculator();
+  }
+}
 
 digitButtons.forEach(function (button) {
   button.addEventListener("click", function () {
@@ -204,3 +237,5 @@ equalsBtn.addEventListener("click", handleEqualsClick);
 clearBtn.addEventListener("click", clearCalculator);
 decimalBtn.addEventListener("click", handleDecimalClick);
 backspaceBtn.addEventListener("click", handleBackspaceClick);
+
+document.addEventListener("keydown", handleKeyboardInput);
