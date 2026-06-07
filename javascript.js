@@ -1,9 +1,9 @@
-console.log('javascript.js loaded');
-
+console.log("javascript.js está conectado");
 
 let firstNumber = "";
 let operator = "";
 let secondNumber = "";
+let shouldResetDisplay = false;
 
 const display = document.querySelector("#display");
 const digitButtons = document.querySelectorAll("[data-digit]");
@@ -11,43 +11,24 @@ const operatorButtons = document.querySelectorAll("[data-operator]");
 const equalsBtn = document.querySelector("#equalsBtn");
 const clearBtn = document.querySelector("#clearBtn");
 
-let shouldResetDisplay = false;
-
-
-function handleDigitClick(digit) {
-  if (display.textContent === "0" || shouldResetDisplay) {
-    updateDisplay(digit);
-    shouldResetDisplay = false;
-  } else {
-    updateDisplay(display.textContent + digit);
-  }
-
-  if (operator === "") {
-    firstNumber = display.textContent;
-  } else {
-    secondNumber = display.textContent;
-  }
-}
-
-
-function updateDisplay(value) {
-  display.textContent = value;
-}
-
 function add(a, b) {
-    return a + b;
+  return a + b;
 }
 
 function subtract(a, b) {
-    return a - b;
+  return a - b;
 }
 
 function multiply(a, b) {
-    return a * b;
+  return a * b;
 }
 
 function divide(a, b) {
-    return a / b;
+  if (b === 0) {
+    return "ERROR_DIVIDE_BY_ZERO";
+  }
+
+  return a / b;
 }
 
 function operate(operator, firstNumber, secondNumber) {
@@ -71,17 +52,102 @@ function operate(operator, firstNumber, secondNumber) {
   }
 }
 
+function roundResult(number) {
+  return Math.round(number * 100000000) / 100000000;
+}
+
+function updateDisplay(value) {
+  display.textContent = value;
+}
+
+function handleDigitClick(digit) {
+  if (display.textContent === "0" || shouldResetDisplay) {
+    updateDisplay(digit);
+    shouldResetDisplay = false;
+  } else {
+    updateDisplay(display.textContent + digit);
+  }
+
+  if (operator === "") {
+    firstNumber = display.textContent;
+  } else {
+    secondNumber = display.textContent;
+  }
+}
+
+function handleOperatorClick(nextOperator) {
+  if (firstNumber === "") {
+    firstNumber = display.textContent;
+  }
+
+  if (operator !== "" && secondNumber !== "") {
+    const result = operate(operator, firstNumber, secondNumber);
+
+    if (result === "ERROR_DIVIDE_BY_ZERO") {
+      handleDivisionByZero();
+      return;
+    }
+
+    const roundedResult = roundResult(result);
+
+    updateDisplay(roundedResult);
+    firstNumber = roundedResult.toString();
+    secondNumber = "";
+  }
+
+  operator = nextOperator;
+  shouldResetDisplay = true;
+}
+
+function handleEqualsClick() {
+  if (firstNumber === "" || operator === "" || secondNumber === "") {
+    return;
+  }
+
+  const result = operate(operator, firstNumber, secondNumber);
+
+  if (result === "ERROR_DIVIDE_BY_ZERO") {
+    handleDivisionByZero();
+    return;
+  }
+
+  const roundedResult = roundResult(result);
+
+  updateDisplay(roundedResult);
+
+  firstNumber = roundedResult.toString();
+  operator = "";
+  secondNumber = "";
+  shouldResetDisplay = true;
+}
+
+function clearCalculator() {
+  firstNumber = "";
+  operator = "";
+  secondNumber = "";
+  shouldResetDisplay = false;
+  updateDisplay("0");
+}
+
+function handleDivisionByZero() {
+  updateDisplay("Nice try 😏");
+  firstNumber = "";
+  operator = "";
+  secondNumber = "";
+  shouldResetDisplay = true;
+}
+
 digitButtons.forEach(function (button) {
   button.addEventListener("click", function () {
     handleDigitClick(button.dataset.digit);
   });
 });
 
-console.log(add(3, 5));
-console.log(subtract(10, 4));
-console.log(multiply(6, 7));
-console.log(divide(20, 5));
-console.log(operate("+", "12", "7"));
-console.log(operate("-", "12", "7"));
-console.log(operate("*", "12", "7"));
-console.log(operate("/", "12", "4"));
+operatorButtons.forEach(function (button) {
+  button.addEventListener("click", function () {
+    handleOperatorClick(button.dataset.operator);
+  });
+});
+
+equalsBtn.addEventListener("click", handleEqualsClick);
+clearBtn.addEventListener("click", clearCalculator);
